@@ -64,5 +64,25 @@ Simulator (exact fill math, kit dataset) — final parameters:
   therefore chosen for robustness across splits and other windows, not for
   the highest dev PnL (a dev-only optimum reached +$30 but failed
   guardrails in most 240-bar windows).
-- Grade-local numbers for the real main.py (not just the simulator) are
-  recorded below once run.
+## Local verification (official kit grader)
+
+`node cli/makefun.mjs grade-local --kit . --bot <entry> --driver process`
+(python3.13 on PATH), run on commit 505fca9a28a53762f9144e28a71a96744744e95f:
+
+- status: finished, error: None
+- net PnL: **+10.509993 USDC** (return 0.010510) — dev gate PASSED (> 0)
+- trades: **142**, win rate 0.212, max drawdown: **0.96%**, exposure 0.292,
+  Sharpe 0.0243, 0 rejected, fees 7.061655 USDC (at 2x fees: +3.41 USDC)
+- guardrails: **met** (trades ok, symbols ok, drawdown ok)
+- determinism: **L1 regrade reproduced byte for byte** — action_log_sha256:
+  03d6b991adb36cd43185f859a186fa48a8258d0e7573fe4a3276f25e48a5b977
+- result_sha256: 6058aaa25f2e9213644c40a9422aeea2c0c9b9fa495ffc665f655472cdc92d85
+  (moves only with the grader's own node version, not the score — same
+  cosmetic note as every process-driver run here)
+- eligible: ranked yes (prize/efficiency need the transcript bundle, which
+  is built at submit time in the main session)
+- The real bot was also replayed through the exact-fill simulator on the
+  full window, both halves and all six 240-bar slices: identical numbers
+  (FULL +10.51/142 trades/DD 0.96%; slices 24–26 trades each).
+- NOTE: only STATUS.md changed after commit 505fca9, so the graded bot
+  code and these grade-local numbers are identical for any later HEAD.
