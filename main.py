@@ -212,9 +212,9 @@ def on_batch(state, batch):
                                 last_inv_buy = seq
 
     # Fill attribution for last bar's buy (same timing as the simulator:
-    # the lot becomes visible one bar after its fill). A pending lot with no
-    # fill next bar means the buy was rejected: drop it so it cannot block
-    # the pacer forever.
+    # the lot becomes visible one bar after its fill). A pending lot still
+    # unfilled two bars after its buy was decided means the buy was
+    # rejected: drop it so it cannot block the pacer forever.
     dq = qty_start - prev_qty
     if dq > 0:
         for lot in lots:
@@ -223,8 +223,11 @@ def on_batch(state, batch):
                 lot.pop("pending", None)
                 break
     elif dq == 0:
+        # A pending lot with no fill two bars after its buy was decided
+        # means the buy was rejected: drop it so it cannot block the pacer.
+        # (One bar of grace: the fill only lands at the next bar's open.)
         for lot in list(lots):
-            if lot.get("pending"):
+            if lot.get("pending") and seq - lot["seq"] >= 2:
                 lots.remove(lot)
                 break
     prev_qty = qty_start
